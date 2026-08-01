@@ -1,4 +1,4 @@
-import { list, put } from '@vercel/blob';
+import { put, get } from '@vercel/blob';
 import type { PublishHistory } from '@/types/publish-history';
 import type { StorageProvider } from './storage-provider';
 
@@ -7,29 +7,42 @@ const BLOB_FILE_NAME = 'publish-history.json';
 export class BlobStorage implements StorageProvider {
 	async readHistory(): Promise<PublishHistory> {
 		try {
-			const blob = await this.findBlob();
-			if (!blob) {
-				return { history: [] };
-			}
-			console.log(`Found blob for publish history: ${blob.url}`);
-			console.log(`Fetching publish history from blob storage: ${blob.url}`);
-			console.log(
-				'environment vsriable BLOB_READ_WRITE_TOKEN: ',
-				process.env.BLOB_READ_WRITE_TOKEN,
-			);
-			console.log(
-				'environment vsriable NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN: ',
-				process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN,
-			);
-			const response = await fetch(blob.url);
-			if (!response.ok) {
-				console.warn(
-					`Unable to read publish history from blob storage (${response.status}).`,
+			const token = process.env.BLOB_READ_WRITE_TOKEN;
+			if (!token) {
+				console.error(
+					'Vercel Blob: No token found. Set BLOB_READ_WRITE_TOKEN environment variable.',
 				);
 				return { history: [] };
 			}
 
-			const payload = (await response.json()) as Partial<PublishHistory>;
+			const getResult = await get(BLOB_FILE_NAME, {
+				access: 'private',
+				token,
+			});
+
+			if (!getResult) {
+				return { history: [] };
+			}
+
+			const { stream } = getResult;
+			if (!stream) {
+				return { history: [] };
+			}
+
+			const isBodyWithText = (value: unknown): value is { text: () => Promise<string> } =>
+				typeof value === 'object' &&
+				value !== null &&
+				typeof (value as { text?: unknown }).text === 'function';
+
+			const streamCandidate = stream as unknown;
+			const text =
+				typeof streamCandidate === 'string'
+					? streamCandidate
+					: isBodyWithText(streamCandidate)
+						? await streamCandidate.text()
+						: await new Response(streamCandidate as BodyInit).text();
+
+			const payload = (JSON.parse(text) || {}) as Partial<PublishHistory>;
 			return this.normalizeHistory(payload);
 		} catch (error) {
 			console.error('Unable to read publish history from blob storage.', error);
@@ -39,27 +52,31 @@ export class BlobStorage implements StorageProvider {
 
 	async writeHistory(history: PublishHistory): Promise<void> {
 		try {
+			const token = process.env.BLOB_READ_WRITE_TOKEN;
+			if (!token) {
+				console.error(
+					'Vercel Blob: No token found. Set BLOB_READ_WRITE_TOKEN environment variable.',
+				);
+				return;
+			}
+
 			const payload = this.normalizeHistory(history);
-			console.log(`Writing publish history to blob storage: ${BLOB_FILE_NAME}`);
-			console.log(
-				'environment vsriable BLOB_READ_WRITE_TOKEN: ',
-				process.env.BLOB_READ_WRITE_TOKEN,
-			);
-			console.log(
-				'environment vsriable NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN: ',
-				process.env.NEXT_PUBLIC_BLOB_READ_WRITE_TOKEN,
-			);
 			await put(BLOB_FILE_NAME, JSON.stringify(payload), {
 				access: 'private',
+				token,
+				allowOverwrite: true,
 			});
 		} catch (error) {
 			console.error('Unable to write publish history to blob storage.', error);
 		}
 	}
 
-	private async findBlob() {
-		const result = await list({ prefix: BLOB_FILE_NAME });
-		return result.blobs.find((blob) => blob.pathname === BLOB_FILE_NAME);
+	async appendHistory(history: PublishHistory): Promise<void> {
+		const existing = await this.readHistory();
+		const merged = {
+			history: [...existing.history, ...this.normalizeHistory(history).history],
+		};
+		await this.writeHistory(merged);
 	}
 
 	private normalizeHistory(payload?: Partial<PublishHistory>): PublishHistory {
