@@ -2,6 +2,8 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+This project now requires Node.js `22.22.2+`, `24.15.0+`, or `26+` because the repo depends on `npm@12`.
+
 First, run the development server:
 
 ```bash
