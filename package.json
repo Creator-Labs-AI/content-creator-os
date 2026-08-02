@@ -18,6 +18,7 @@
     "format": "prettier --check . --config ./.prettierrc",
     "format:fix": "prettier --write . --config ./.prettierrc",
     "prepare": "husky",
+    "postinstall": "node scripts/setup-ts-for-eslint.cjs",
     "pretest": "npm run lint && tsc --noEmit",
     "posttest": "npm run format",
     "test:jest": "jest",
@@ -29,9 +30,10 @@
     "test:e2e-debug": "npx playwright test --debug"
   },
   "dependencies": {
-    "@next/eslint-plugin-next": "16.2.9",
+    "@next/eslint-plugin-next": "16.2.12",
     "@vercel/blob": "2.6.1",
-    "next": "16.2.9",
+    "geist": "^1.7.2",
+    "next": "16.2.12",
     "react": "19.2.7",
     "react-dom": "19.2.7"
   },
@@ -39,6 +41,7 @@
     "@eslint/eslintrc": "3.3.5",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.61.1",
+    "@swc/core": "^1.15.47",
     "@swc/jest": "0.2.39",
     "@tailwindcss/postcss": "4.3.1",
     "@testing-library/dom": "10.4.1",
@@ -48,11 +51,11 @@
     "@types/jest": "30.0.0",
     "@types/node": "26.0.1",
     "@types/react": "19.2.17",
-    "@typescript-eslint/eslint-plugin": "8.62.0",
-    "@typescript-eslint/parser": "8.62.0",
+    "@typescript-eslint/eslint-plugin": "8.65.0",
+    "@typescript-eslint/parser": "8.65.0",
     "autoprefixer": "10.5.2",
     "eslint": "10.8.0",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.2.12",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-prettier": "5.5.6",
     "husky": "9.1.7",
@@ -63,9 +66,10 @@
     "prettier": "3.8.5",
     "tailwindcss": "4.3.1",
     "tailwindcss-animate": "1.0.7",
-    "ts-jest": "29.4.11",
     "ts-node": "10.9.2",
-    "typescript": "6.0.3"
+    "typescript": "7.0.2",
+    "typescript-6": "npm:typescript@6.0.3",
+    "typescript-eslint": "^8.65.0"
   },
   "overrides": {
     "picomatch": "4.0.4",

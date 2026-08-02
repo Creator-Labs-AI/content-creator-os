@@ -44,7 +44,10 @@ export default [
 	},
 	// Node.js config files
 	{
-		files: ['**/*.config.{js,mjs,cjs}', '.lintstagedrc.js'],
+		files: ['**/*.config.{js,mjs,cjs}', '.lintstagedrc.js', 'scripts/**/*.cjs'],
+		rules: {
+			'@typescript-eslint/no-require-imports': 'off',
+		},
 		languageOptions: {
 			globals: {
 				process: 'readonly',
@@ -52,6 +55,7 @@ export default [
 				require: 'readonly',
 				__dirname: 'readonly',
 				__filename: 'readonly',
+				console: 'readonly',
 			},
 		},
 	},
