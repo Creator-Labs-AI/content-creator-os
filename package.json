@@ -18,6 +18,7 @@
     "format": "prettier --check . --config ./.prettierrc",
     "format:fix": "prettier --write . --config ./.prettierrc",
     "prepare": "husky",
+    "postinstall": "node scripts/setup-ts-for-eslint.cjs",
     "pretest": "npm run lint && tsc --noEmit",
     "posttest": "npm run format",
     "test:jest": "jest",
@@ -31,6 +32,7 @@
   "dependencies": {
     "@next/eslint-plugin-next": "16.2.12",
     "@vercel/blob": "2.6.1",
+    "geist": "^1.7.2",
     "next": "16.2.12",
     "react": "19.2.7",
     "react-dom": "19.2.7"
@@ -65,7 +67,9 @@
     "tailwindcss": "4.3.1",
     "tailwindcss-animate": "1.0.7",
     "ts-node": "10.9.2",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "typescript-6": "npm:typescript@6.0.3",
+    "typescript-eslint": "^8.65.0"
   },
   "overrides": {
     "picomatch": "4.0.4",
